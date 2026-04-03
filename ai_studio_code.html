@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Coin Earn Pro</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg: #0f172a; --card: rgba(30, 41, 59, 0.7); --text: #f8fafc;
+            --accent: #8b5cf6; --secondary: #06b6d4; --glow: rgba(139, 92, 246, 0.4);
+        }
+        .light-mode { --bg: #f1f5f9; --card: rgba(255, 255, 255, 0.8); --text: #0f172a; }
+
+        * { box-sizing: border-box; transition: 0.3s ease; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; overflow-x: hidden; }
+
+        /* Glassmorphism */
+        .glass { background: var(--card); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; }
+
+        /* Header */
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; animation: fadeInDown 0.8s; }
+        .user-profile { display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 45px; height: 45px; border-radius: 50%; background: linear-gradient(45deg, var(--accent), var(--secondary)); }
+
+        /* Balance Card */
+        .balance-card { padding: 30px; text-align: center; box-shadow: 0 15px 30px var(--glow); margin-bottom: 30px; position: relative; overflow: hidden; }
+        .balance-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(var(--glow), transparent); animation: rotate 10s linear infinite; }
+        .balance-val { font-size: 3rem; font-weight: 800; margin: 10px 0; }
+
+        /* Buttons */
+        .btn { background: linear-gradient(135deg, var(--accent), var(--secondary)); border: none; padding: 18px; border-radius: 20px; color: white; font-weight: 600; width: 100%; margin-bottom: 15px; cursor: pointer; box-shadow: 0 8px 15px var(--glow); }
+        .btn:active { transform: scale(0.96); }
+        .btn:disabled { opacity: 0.5; filter: grayscale(1); }
+
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: var(--bg); padding: 30px; border-radius: 24px; width: 90%; max-width: 400px; text-align: center; border: 1px solid var(--accent); }
+
+        /* Footer */
+        .nav-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); backdrop-filter: blur(20px); padding: 15px; display: flex; justify-content: space-around; border-top: 1px solid rgba(255,255,255,0.1); }
+
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="user-profile">
+            <div class="avatar" id="avatar"></div>
+            <div>
+                <small>Welcome back 👋</small>
+                <div id="username" style="font-weight:bold;">Loading...</div>
+            </div>
+        </div>
+        <i class="fas fa-moon" onclick="toggleTheme()" id="themeBtn"></i>
+    </header>
+
+    <div class="glass balance-card">
+        <p>Your Balance</p>
+        <div class="balance-val" id="balance">0</div>
+        <p><i class="fas fa-coins"></i> Coin Earn Pro Tokens</p>
+    </div>
+
+    <button class="btn" id="earnBtn" onclick="earnCoins()">🪙 Earn 10 Coins</button>
+    <button class="btn" style="background: #334155;" onclick="toggleModal('withdrawModal')">💸 Withdraw</button>
+
+    <!-- Modal -->
+    <div class="modal" id="withdrawModal">
+        <div class="modal-content glass">
+            <h2>Withdraw</h2>
+            <input type="text" placeholder="Telegram Username" style="width:100%; padding:12px; margin:10px 0; border-radius:10px; border:none;">
+            <select style="width:100%; padding:12px; border-radius:10px; margin-bottom:10px;">
+                <option>Bkash</option><option>Nagad</option><option>Rocket</option>
+            </select>
+            <button class="btn" onclick="submitWithdraw()">Submit Request</button>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <i class="fas fa-home"></i><i class="fas fa-coins"></i><i class="fas fa-wallet"></i><i class="fas fa-user"></i>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+
+        // Data Management
+        let balance = parseInt(localStorage.getItem('coins')) || 0;
+        document.getElementById('balance').innerText = balance;
+        document.getElementById('username').innerText = tg.initDataUnsafe.user?.first_name || "Guest";
+
+        // Earn System
+        function earnCoins() {
+            const btn = document.getElementById('earnBtn');
+            btn.disabled = true;
+            btn.innerText = "Loading Ad...";
+            
+            // Monetag Ad Script Placeholder
+            // <!-- Monetag Ad Script Here -->
+            
+            setTimeout(() => {
+                balance += 10;
+                localStorage.setItem('coins', balance);
+                updateDisplay();
+                
+                let timer = 10;
+                const countdown = setInterval(() => {
+                    btn.innerText = `Wait ${timer}s`;
+                    timer--;
+                    if(timer < 0) {
+                        clearInterval(countdown);
+                        btn.disabled = false;
+                        btn.innerText = "🪙 Earn 10 Coins";
+                    }
+                }, 1000);
+            }, 1500);
+        }
+
+        function updateDisplay() {
+            document.getElementById('balance').innerText = balance;
+        }
+
+        function toggleModal(id) {
+            const m = document.getElementById(id);
+            m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            document.getElementById('themeBtn').className = isLight ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        function submitWithdraw() {
+            alert("Withdrawal request submitted! Processing...");
+            toggleModal('withdrawModal');
+        }
+    </script>
+</body>
+</html>
